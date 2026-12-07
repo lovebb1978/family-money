@@ -1,0 +1,203 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>家庭資金分配</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:20px 14px;background:#f6f0e8;color:#55483d;font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC",sans-serif}
+main{max-width:620px;margin:auto}
+header{text-align:center;padding:20px 0}
+header small{letter-spacing:3px;color:#a38a72}
+h1{font-size:25px;margin:10px 0}
+header p{color:#998b7e;font-size:14px}
+.card{background:#fffdf9;border:1px solid #eadfd2;border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 4px 15px #78634a0c}
+h2{font-size:17px;margin:0 0 15px}
+label{display:block;color:#948578;font-size:13px;margin-bottom:6px}
+input{width:100%;padding:12px;border:1px solid #e7dbce;border-radius:10px;background:#fff;color:#55483d;font-size:16px;min-width:0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field{min-width:0}
+.total{background:#f0e6da;border-radius:14px;text-align:center;padding:17px;margin-top:15px}
+.total small{color:#927e6b}
+.total strong{display:block;font-size:29px;margin-top:4px}
+.item{display:grid;grid-template-columns:minmax(0,1fr) 115px 34px;gap:7px;margin:10px 0;align-items:center}
+.item input{padding:10px}
+.item .amount{text-align:right}
+.del{height:39px;border:0;border-radius:9px;background:#f5e8e3;color:#b47769;font-size:20px}
+button{cursor:pointer;font-size:15px}
+.add{width:100%;padding:12px;border:1px dashed #bda68f;background:#faf5ee;color:#806c57;border-radius:11px;margin-top:8px}
+.bar{height:9px;background:#e9e1d7;border-radius:20px;margin-top:13px;overflow:hidden}
+.bar span{display:block;height:100%;width:0;background:#8b9a7c}
+.result{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid #eee5dc;font-size:14px}
+.result:last-child{border:0}
+.note{font-size:12px;color:#a09285;line-height:1.6}
+#remaining.negative{color:#b47769}
+footer{text-align:center;color:#a09285;font-size:12px;padding:22px 5px}
+@media(max-width:360px){.item{grid-template-columns:minmax(0,1fr) 95px 32px;gap:5px}.card{padding:14px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<small>MY FAMILY MONEY</small>
+<h1>家庭資金分配</h1>
+<p>好好安排每一份收入，讓生活更安心。</p>
+</header>
+
+<section class="card">
+<h2>這個月的家庭收入</h2>
+<div class="grid">
+<div class="field">
+<label>我的收入（元）</label>
+<input id="income1" type="number" value="26000" min="0">
+</div>
+<div class="field">
+<label>先生的收入（元）</label>
+<input id="income2" type="number" value="25000" min="0">
+</div>
+</div>
+<div class="total">
+<small>家庭總收入</small>
+<strong id="incomeTotal">$51,000</strong>
+</div>
+</section>
+
+<section class="card">
+<h2>每月資金分配</h2>
+<div id="items"></div>
+<button class="add" id="add">＋ 新增分配項目</button>
+<p class="note">可以修改名稱和金額，也可以刪除不需要的項目。</p>
+</section>
+
+<section class="card">
+<h2>分配結果</h2>
+<div class="total">
+<small>分配後剩餘金額</small>
+<strong id="remaining">$0</strong>
+<div class="bar"><span id="bar"></span></div>
+</div>
+<div class="result"><span>家庭總收入</span><b id="incomeText">$0</b></div>
+<div class="result"><span>分配總額</span><b id="allocated">$0</b></div>
+<div class="result"><span>分配比例</span><b id="ratio">0%</b></div>
+<p class="note" id="message"></p>
+</section>
+
+<footer>資料保存在目前裝置的瀏覽器中，不會公開顯示。</footer>
+</main>
+
+<script>
+const defaults=[
+["生活費",50000],
+["汽車貸款",10600],
+["機車貸款",2306],
+["健保費分期",3843],
+["手機分期",2009],
+["還朋友",0],
+["存款／緊急預備金",3000],
+["投資",0]
+];
+let items=[];
+const money=n=>"$"+Math.round(n).toLocaleString("zh-TW");
+const get=id=>document.getElementById(id);
+
+function save(){
+try{
+localStorage.setItem("familyMoneyData",JSON.stringify({
+income1:get("income1").value,
+income2:get("income2").value,
+items:items
+}));
+}catch(e){}
+}
+
+function calculate(){
+let income=(Number(get("income1").value)||0)+(Number(get("income2").value)||0);
+let total=items.reduce((sum,item)=>sum+(Number(item.amount)||0),0);
+let remain=income-total;
+let ratio=income?total/income*100:0;
+
+get("incomeTotal").textContent=money(income);
+get("incomeText").textContent=money(income);
+get("allocated").textContent=money(total);
+get("remaining").textContent=money(remain);
+get("remaining").classList.toggle("negative",remain<0);
+get("ratio").textContent=ratio.toFixed(1)+"%";
+get("bar").style.width=Math.min(100,Math.max(0,ratio))+"%";
+
+get("message").textContent=remain<0
+?"目前分配超過收入 "+money(-remain)+"，請調整金額。"
+:remain===0?"收入已全部分配。":"還有 "+money(remain)+" 可以安排。";
+save();
+}
+
+function render(){
+const root=get("items");
+root.innerHTML="";
+items.forEach((item,index)=>{
+const row=document.createElement("div");
+row.className="item";
+
+const name=document.createElement("input");
+name.value=item.name;
+name.setAttribute("aria-label","項目名稱");
+name.addEventListener("input",()=>{
+items[index].name=name.value;
+save();
+});
+
+const amount=document.createElement("input");
+amount.type="number";
+amount.min="0";
+amount.value=item.amount;
+amount.className="amount";
+amount.setAttribute("aria-label","分配金額");
+amount.addEventListener("input",()=>{
+items[index].amount=Math.max(0,Number(amount.value)||0);
+calculate();
+});
+
+const del=document.createElement("button");
+del.className="del";
+del.type="button";
+del.textContent="×";
+del.setAttribute("aria-label","刪除項目");
+del.addEventListener("click",()=>{
+items.splice(index,1);
+render();
+save();
+});
+
+row.append(name,amount,del);
+root.append(row);
+});
+calculate();
+}
+
+get("add").addEventListener("click",()=>{
+items.push({name:"新項目",amount:0});
+render();
+const names=get("items").querySelectorAll('input[aria-label="項目名稱"]');
+names[names.length-1].focus();
+});
+
+get("income1").addEventListener("input",calculate);
+get("income2").addEventListener("input",calculate);
+
+try{
+const saved=JSON.parse(localStorage.getItem("familyMoneyData"));
+if(saved){
+get("income1").value=saved.income1??26000;
+get("income2").value=saved.income2??25000;
+items=Array.isArray(saved.items)?saved.items:defaults.map(x=>({name:x[0],amount:x[1]}));
+}else{
+items=defaults.map(x=>({name:x[0],amount:x[1]}));
+}
+}catch(e){
+items=defaults.map(x=>({name:x[0],amount:x[1]}));
+}
+render();
+</script>
+</body>
+</html>
