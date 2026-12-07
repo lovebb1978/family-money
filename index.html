@@ -4,198 +4,283 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>家庭資金分配</title>
+<meta name="theme-color" content="#f7f1e9">
+<title>家庭資金分配｜家庭預算試算</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;padding:20px 14px;background:#f6f0e8;color:#55483d;font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC",sans-serif}
-main{max-width:620px;margin:auto}
-header{text-align:center;padding:20px 0}
-header small{letter-spacing:3px;color:#a38a72}
-h1{font-size:25px;margin:10px 0}
-header p{color:#998b7e;font-size:14px}
-.card{background:#fffdf9;border:1px solid #eadfd2;border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 4px 15px #78634a0c}
-h2{font-size:17px;margin:0 0 15px}
-label{display:block;color:#948578;font-size:13px;margin-bottom:6px}
-input{width:100%;padding:12px;border:1px solid #e7dbce;border-radius:10px;background:#fff;color:#55483d;font-size:16px;min-width:0}
+body{margin:0;background:#f7f1e9;color:#51483d;font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC",sans-serif;line-height:1.6}
+main{max-width:650px;margin:auto;padding:22px 16px 45px}
+header{padding:20px 4px 24px}
+.eyebrow{font-size:11px;letter-spacing:3px;color:#a18b75}
+h1{font-size:26px;line-height:1.35;margin:9px 0}
+header p{font-size:14px;color:#928477;margin:8px 0}
+.card{background:#fffdf9;border:1px solid #eae0d5;border-radius:19px;padding:19px;margin:14px 0;box-shadow:0 5px 18px #66513b08}
+h2{font-size:17px;margin:0 0 5px}
+.desc{font-size:12px;color:#9b8d80;margin:0 0 16px}
+label{display:block;font-size:13px;color:#8d7d6e;margin-bottom:6px}
+input,select{width:100%;min-width:0;border:1px solid #e7ddd2;border-radius:11px;background:#fff;color:#51483d;padding:11px;font:inherit;font-size:15px}
+input:focus,select:focus{outline:2px solid #d9c7b4;border-color:#a18b75}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.field{min-width:0}
-.total{background:#f0e6da;border-radius:14px;text-align:center;padding:17px;margin-top:15px}
-.total small{color:#927e6b}
-.total strong{display:block;font-size:29px;margin-top:4px}
-.item{display:grid;grid-template-columns:minmax(0,1fr) 115px 34px;gap:7px;margin:10px 0;align-items:center}
-.item input{padding:10px}
-.item .amount{text-align:right}
-.del{height:39px;border:0;border-radius:9px;background:#f5e8e3;color:#b47769;font-size:20px}
-button{cursor:pointer;font-size:15px}
-.add{width:100%;padding:12px;border:1px dashed #bda68f;background:#faf5ee;color:#806c57;border-radius:11px;margin-top:8px}
-.bar{height:9px;background:#e9e1d7;border-radius:20px;margin-top:13px;overflow:hidden}
-.bar span{display:block;height:100%;width:0;background:#8b9a7c}
-.result{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid #eee5dc;font-size:14px}
-.result:last-child{border:0}
-.note{font-size:12px;color:#a09285;line-height:1.6}
-#remaining.negative{color:#b47769}
-footer{text-align:center;color:#a09285;font-size:12px;padding:22px 5px}
-@media(max-width:360px){.item{grid-template-columns:minmax(0,1fr) 95px 32px;gap:5px}.card{padding:14px}}
+.totalbox{background:#eee4d8;border-radius:15px;padding:17px;text-align:center;margin-top:16px}
+.totalbox small{color:#8c7967;font-size:12px}
+.big{font-size:30px;font-weight:750;color:#665340;line-height:1.35;margin-top:3px}
+.mini{font-size:12px;color:#928477;margin-top:5px}
+.item{border-top:1px solid #eee6dd;padding:13px 0}
+.item:first-child{border-top:0;padding-top:0}
+.itemtop{display:grid;grid-template-columns:minmax(0,1fr) 105px 34px;gap:7px;align-items:center}
+.itemtop input{padding:9px;font-size:14px}
+.itemtop select{padding:9px 4px;font-size:13px}
+.delete{height:39px;border:0;border-radius:10px;background:#f5e9e4;color:#b47769;font-size:20px}
+.itembottom{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;font-size:12px;color:#928477}
+.itembottom strong{font-size:15px;color:#665340}
+.itembar{height:7px;background:#eee8df;border-radius:20px;overflow:hidden;margin-top:7px}
+.itembar span{display:block;height:100%;background:#a18b75;border-radius:20px;width:0}
+.add{width:100%;padding:12px;border:1px dashed #bba58e;background:#fbf7f1;color:#806b57;border-radius:12px;margin-top:12px}
+.resultrow{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid #eee6dd;font-size:14px}
+.resultrow:last-child{border:0}
+.resultrow strong{font-weight:700}
+.highlight{background:#f2ebe2;border-radius:14px;padding:15px;margin-bottom:12px}
+.highlight small{color:#8d7d6e}
+.highlight strong{display:block;font-size:27px;margin-top:3px}
+.positive{color:#718568!important}
+.negative{color:#b47769!important}
+.pill{display:inline-block;background:#f0e7dc;color:#88735e;border-radius:20px;padding:3px 9px;font-size:11px}
+.note{font-size:12px;color:#9b8d80;margin:12px 0 0;line-height:1.7}
+footer{text-align:center;color:#a09285;font-size:11px;padding:20px 5px}
+@media(max-width:390px){main{padding:15px 12px}.card{padding:15px}.itemtop{grid-template-columns:minmax(0,1fr) 96px 32px;gap:5px}h1{font-size:24px}}
 </style>
 </head>
 <body>
 <main>
 <header>
-<small>MY FAMILY MONEY</small>
-<h1>家庭資金分配</h1>
-<p>好好安排每一份收入，讓生活更安心。</p>
+<div class="eyebrow">MY FAMILY · MONEY PLAN</div>
+<h1>這個月的家庭收入，<br>應該怎麼分配？</h1>
+<p>輸入收入與預算，看看每一筆錢該如何安排。</p>
 </header>
 
 <section class="card">
-<h2>這個月的家庭收入</h2>
+<h2>① 家庭收入</h2>
+<p class="desc">先輸入這個月家裡可以運用的收入</p>
 <div class="grid">
-<div class="field">
+<div>
 <label>我的收入（元）</label>
-<input id="income1" type="number" value="26000" min="0">
+<input id="income1" type="number" min="0" value="26000">
 </div>
-<div class="field">
+<div>
 <label>先生的收入（元）</label>
-<input id="income2" type="number" value="25000" min="0">
+<input id="income2" type="number" min="0" value="25000">
 </div>
 </div>
-<div class="total">
-<small>家庭總收入</small>
-<strong id="incomeTotal">$51,000</strong>
+<div class="totalbox">
+<small>本月家庭總收入</small>
+<div class="big" id="incomeTotal">$51,000</div>
 </div>
 </section>
 
 <section class="card">
-<h2>每月資金分配</h2>
+<h2>② 安排每一筆錢</h2>
+<p class="desc">每個項目都能獨立選擇百分比或固定金額</p>
 <div id="items"></div>
 <button class="add" id="add">＋ 新增分配項目</button>
-<p class="note">可以修改名稱和金額，也可以刪除不需要的項目。</p>
+<p class="note">百分比是以家庭總收入計算。例如 40% 就是家庭收入的四成。</p>
 </section>
 
 <section class="card">
-<h2>分配結果</h2>
-<div class="total">
+<h2>③ 家庭分配結果</h2>
+<p class="desc">看看收入分配後，還剩下多少可以運用</p>
+<div class="highlight">
 <small>分配後剩餘金額</small>
 <strong id="remaining">$0</strong>
-<div class="bar"><span id="bar"></span></div>
+<div class="mini" id="remainMessage">輸入資料後自動計算</div>
 </div>
-<div class="result"><span>家庭總收入</span><b id="incomeText">$0</b></div>
-<div class="result"><span>分配總額</span><b id="allocated">$0</b></div>
-<div class="result"><span>分配比例</span><b id="ratio">0%</b></div>
-<p class="note" id="message"></p>
+<div class="resultrow"><span>家庭總收入</span><strong id="resultIncome">$0</strong></div>
+<div class="resultrow"><span>已分配總額</span><strong id="allocated">$0</strong></div>
+<div class="resultrow"><span>已分配收入比例</span><strong id="ratio">0%</strong></div>
+<div class="resultrow"><span>尚未分配比例</span><strong id="leftRatio">100%</strong></div>
 </section>
 
-<footer>資料保存在目前裝置的瀏覽器中，不會公開顯示。</footer>
+<section class="card">
+<h2>④ 分配項目明細</h2>
+<p class="desc">每項金額占家庭總收入的比例</p>
+<div id="details"></div>
+<p class="note" id="detailNote">修改上方項目，這裡會同步更新。</p>
+</section>
+
+<footer>
+資料儲存在目前裝置的瀏覽器中。<br>
+請勿清除瀏覽器網站資料，以免遺失紀錄。
+</footer>
 </main>
 
 <script>
-const defaults=[
-["生活費",50000],
-["汽車貸款",10600],
-["機車貸款",2306],
-["健保費分期",3843],
-["手機分期",2009],
-["還朋友",0],
-["存款／緊急預備金",3000],
-["投資",0]
+const $=id=>document.getElementById(id);
+const money=n=>"$"+Math.round(n).toLocaleString("zh-TW");
+const initial=[
+{name:"生活費",mode:"fixed",value:0},
+{name:"房屋／汽車貸款",mode:"fixed",value:0},
+{name:"其他貸款",mode:"fixed",value:0},
+{name:"保險費",mode:"fixed",value:0},
+{name:"存款／緊急預備金",mode:"percent",value:10},
+{name:"投資",mode:"percent",value:0}
 ];
 let items=[];
-const money=n=>"$"+Math.round(n).toLocaleString("zh-TW");
-const get=id=>document.getElementById(id);
 
+function getIncome(){
+return (Number($("income1").value)||0)+(Number($("income2").value)||0);
+}
+function amountOf(item,income){
+let v=Math.max(0,Number(item.value)||0);
+return item.mode==="percent"?income*v/100:v;
+}
 function save(){
 try{
-localStorage.setItem("familyMoneyData",JSON.stringify({
-income1:get("income1").value,
-income2:get("income2").value,
-items:items
+localStorage.setItem("familyMoneyPlanV2",JSON.stringify({
+income1:$("income1").value,
+income2:$("income2").value,
+items
 }));
 }catch(e){}
 }
-
 function calculate(){
-let income=(Number(get("income1").value)||0)+(Number(get("income2").value)||0);
-let total=items.reduce((sum,item)=>sum+(Number(item.amount)||0),0);
+let income=getIncome();
+let total=items.reduce((s,x)=>s+amountOf(x,income),0);
 let remain=income-total;
 let ratio=income?total/income*100:0;
-
-get("incomeTotal").textContent=money(income);
-get("incomeText").textContent=money(income);
-get("allocated").textContent=money(total);
-get("remaining").textContent=money(remain);
-get("remaining").classList.toggle("negative",remain<0);
-get("ratio").textContent=ratio.toFixed(1)+"%";
-get("bar").style.width=Math.min(100,Math.max(0,ratio))+"%";
-
-get("message").textContent=remain<0
-?"目前分配超過收入 "+money(-remain)+"，請調整金額。"
-:remain===0?"收入已全部分配。":"還有 "+money(remain)+" 可以安排。";
+$("incomeTotal").textContent=money(income);
+$("resultIncome").textContent=money(income);
+$("allocated").textContent=money(total);
+$("remaining").textContent=money(remain);
+$("remaining").className=remain<0?"negative":"positive";
+$("ratio").textContent=ratio.toFixed(1)+"%";
+$("leftRatio").textContent=(100-ratio).toFixed(1)+"%";
+$("remainMessage").textContent=remain<0
+?"分配超過收入 "+money(-remain)+"，請調整預算。"
+:remain===0?"收入已全部安排完成。":"目前還有 "+money(remain)+" 尚未分配。";
+renderDetails(income);
 save();
 }
-
+function renderDetails(income){
+let root=$("details");
+root.innerHTML="";
+items.forEach(item=>{
+let amount=amountOf(item,income);
+let pct=income?amount/income*100:0;
+let row=document.createElement("div");
+row.style.padding="10px 0";
+row.style.borderBottom="1px solid #eee6dd";
+let top=document.createElement("div");
+top.className="resultrow";
+top.style.padding="0";
+let name=document.createElement("span");
+name.textContent=item.name||"未命名項目";
+let val=document.createElement("strong");
+val.textContent=money(amount);
+top.append(name,val);
+let sub=document.createElement("div");
+sub.className="mini";
+sub.textContent=pct.toFixed(1)+"% 的家庭收入";
+let bar=document.createElement("div");
+bar.className="itembar";
+let fill=document.createElement("span");
+fill.style.width=Math.min(100,Math.max(0,pct))+"%";
+bar.append(fill);
+row.append(top,sub,bar);
+root.append(row);
+});
+if(!items.length)$("detailNote").textContent="目前沒有分配項目，請新增一項。";
+else $("detailNote").textContent="各項比例以家庭總收入計算；百分比項目會依收入自動換算。";
+}
 function render(){
-const root=get("items");
+let root=$("items");
 root.innerHTML="";
 items.forEach((item,index)=>{
-const row=document.createElement("div");
-row.className="item";
-
-const name=document.createElement("input");
+let wrap=document.createElement("div");
+wrap.className="item";
+let top=document.createElement("div");
+top.className="itemtop";
+let name=document.createElement("input");
 name.value=item.name;
+name.placeholder="項目名稱";
 name.setAttribute("aria-label","項目名稱");
 name.addEventListener("input",()=>{
 items[index].name=name.value;
 save();
 });
-
-const amount=document.createElement("input");
-amount.type="number";
-amount.min="0";
-amount.value=item.amount;
-amount.className="amount";
-amount.setAttribute("aria-label","分配金額");
-amount.addEventListener("input",()=>{
-items[index].amount=Math.max(0,Number(amount.value)||0);
-calculate();
+let mode=document.createElement("select");
+mode.setAttribute("aria-label","計算方式");
+mode.innerHTML='<option value="percent">百分比 %</option><option value="fixed">固定金額</option>';
+mode.value=item.mode;
+mode.addEventListener("change",()=>{
+item.mode=mode.value;
+item.value=0;
+render();
 });
-
-const del=document.createElement("button");
-del.className="del";
+let del=document.createElement("button");
 del.type="button";
+del.className="delete";
 del.textContent="×";
 del.setAttribute("aria-label","刪除項目");
 del.addEventListener("click",()=>{
 items.splice(index,1);
 render();
-save();
 });
+top.append(name,mode,del);
 
-row.append(name,amount,del);
-root.append(row);
+let bottom=document.createElement("div");
+bottom.className="itembottom";
+let input=document.createElement("input");
+input.type="number";
+input.min="0";
+input.step="any";
+input.value=item.value;
+input.placeholder=item.mode==="percent"?"輸入百分比":"輸入金額";
+input.style.maxWidth="145px";
+input.setAttribute("aria-label",item.mode==="percent"?"分配百分比":"固定金額");
+let unit=document.createElement("span");
+unit.textContent=item.mode==="percent"?"%":"元";
+let left=document.createElement("span");
+left.textContent="設定數值";
+let right=document.createElement("span");
+right.style.display="flex";
+right.style.alignItems="center";
+right.style.gap="5px";
+right.append(input,unit);
+bottom.append(left,right);
+let preview=document.createElement("div");
+preview.className="mini";
+function updatePreview(){
+item.value=Math.max(0,Number(input.value)||0);
+let a=amountOf(item,getIncome());
+preview.textContent="本項目實際分配："+money(a);
+calculate();
+}
+input.addEventListener("input",updatePreview);
+preview.textContent="本項目實際分配："+money(amountOf(item,getIncome()));
+wrap.append(top,bottom,preview);
+root.append(wrap);
 });
 calculate();
 }
-
-get("add").addEventListener("click",()=>{
-items.push({name:"新項目",amount:0});
+$("add").addEventListener("click",()=>{
+items.push({name:"新分配項目",mode:"percent",value:0});
 render();
-const names=get("items").querySelectorAll('input[aria-label="項目名稱"]');
+let names=$("items").querySelectorAll('input[aria-label="項目名稱"]');
 names[names.length-1].focus();
 });
-
-get("income1").addEventListener("input",calculate);
-get("income2").addEventListener("input",calculate);
+$("income1").addEventListener("input",calculate);
+$("income2").addEventListener("input",calculate);
 
 try{
-const saved=JSON.parse(localStorage.getItem("familyMoneyData"));
+let saved=JSON.parse(localStorage.getItem("familyMoneyPlanV2"));
 if(saved){
-get("income1").value=saved.income1??26000;
-get("income2").value=saved.income2??25000;
-items=Array.isArray(saved.items)?saved.items:defaults.map(x=>({name:x[0],amount:x[1]}));
+$("income1").value=saved.income1??26000;
+$("income2").value=saved.income2??25000;
+items=Array.isArray(saved.items)?saved.items:initial.map(x=>({...x}));
 }else{
-items=defaults.map(x=>({name:x[0],amount:x[1]}));
+items=initial.map(x=>({...x}));
 }
 }catch(e){
-items=defaults.map(x=>({name:x[0],amount:x[1]}));
+items=initial.map(x=>({...x}));
 }
 render();
 </script>
