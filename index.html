@@ -32,19 +32,16 @@ input:focus,select:focus{outline:2px solid #d9c7b4;border-color:#a18b75}
 .itemtop select{padding:9px 4px;font-size:13px}
 .delete{height:39px;border:0;border-radius:10px;background:#f5e9e4;color:#b47769;font-size:20px}
 .itembottom{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;font-size:12px;color:#928477}
-.itembottom strong{font-size:15px;color:#665340}
 .itembar{height:7px;background:#eee8df;border-radius:20px;overflow:hidden;margin-top:7px}
 .itembar span{display:block;height:100%;background:#a18b75;border-radius:20px;width:0}
 .add{width:100%;padding:12px;border:1px dashed #bba58e;background:#fbf7f1;color:#806b57;border-radius:12px;margin-top:12px}
 .resultrow{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid #eee6dd;font-size:14px}
 .resultrow:last-child{border:0}
-.resultrow strong{font-weight:700}
 .highlight{background:#f2ebe2;border-radius:14px;padding:15px;margin-bottom:12px}
 .highlight small{color:#8d7d6e}
 .highlight strong{display:block;font-size:27px;margin-top:3px}
 .positive{color:#718568!important}
 .negative{color:#b47769!important}
-.pill{display:inline-block;background:#f0e7dc;color:#88735e;border-radius:20px;padding:3px 9px;font-size:11px}
 .note{font-size:12px;color:#9b8d80;margin:12px 0 0;line-height:1.7}
 footer{text-align:center;color:#a09285;font-size:11px;padding:20px 5px}
 @media(max-width:390px){main{padding:15px 12px}.card{padding:15px}.itemtop{grid-template-columns:minmax(0,1fr) 96px 32px;gap:5px}h1{font-size:24px}}
@@ -62,14 +59,8 @@ footer{text-align:center;color:#a09285;font-size:11px;padding:20px 5px}
 <h2>① 家庭收入</h2>
 <p class="desc">先輸入這個月家裡可以運用的收入</p>
 <div class="grid">
-<div>
-<label>我的收入（元）</label>
-<input id="income1" type="number" min="0" value="26000">
-</div>
-<div>
-<label>先生的收入（元）</label>
-<input id="income2" type="number" min="0" value="25000">
-</div>
+<div><label>我的收入（元）</label><input id="income1" type="number" min="0" value="26000"></div>
+<div><label>先生的收入（元）</label><input id="income2" type="number" min="0" value="25000"></div>
 </div>
 <div class="totalbox">
 <small>本月家庭總收入</small>
@@ -81,7 +72,7 @@ footer{text-align:center;color:#a09285;font-size:11px;padding:20px 5px}
 <h2>② 安排每一筆錢</h2>
 <p class="desc">每個項目都能獨立選擇百分比或固定金額</p>
 <div id="items"></div>
-<button class="add" id="add">＋ 新增分配項目</button>
+<button class="add" id="add" type="button">＋ 新增分配項目</button>
 <p class="note">百分比是以家庭總收入計算。例如 40% 就是家庭收入的四成。</p>
 </section>
 
@@ -113,9 +104,10 @@ footer{text-align:center;color:#a09285;font-size:11px;padding:20px 5px}
 </main>
 
 <script>
-const $=id=>document.getElementById(id);
-const money=n=>"$"+Math.round(n).toLocaleString("zh-TW");
-const initial=[
+const $ = id => document.getElementById(id);
+const money = n => "$" + Math.round(n).toLocaleString("zh-TW");
+
+const initial = [
 {name:"生活費",mode:"fixed",value:0},
 {name:"房屋／汽車貸款",mode:"fixed",value:0},
 {name:"其他貸款",mode:"fixed",value:0},
@@ -123,165 +115,221 @@ const initial=[
 {name:"存款／緊急預備金",mode:"percent",value:10},
 {name:"投資",mode:"percent",value:0}
 ];
-let items=[];
+
+let items = [];
 
 function getIncome(){
-return (Number($("income1").value)||0)+(Number($("income2").value)||0);
+  const a = Math.max(0,Number($("income1").value)||0);
+  const b = Math.max(0,Number($("income2").value)||0);
+  return a+b;
 }
-function amountOf(item,income){
-let v=Math.max(0,Number(item.value)||0);
-return item.mode==="percent"?income*v/100:v;
-}
-function save(){
-try{
-localStorage.setItem("familyMoneyPlanV2",JSON.stringify({
-income1:$("income1").value,
-income2:$("income2").value,
-items
-}));
-}catch(e){}
-}
-function calculate(){
-let income=getIncome();
-let total=items.reduce((s,x)=>s+amountOf(x,income),0);
-let remain=income-total;
-let ratio=income?total/income*100:0;
-$("incomeTotal").textContent=money(income);
-$("resultIncome").textContent=money(income);
-$("allocated").textContent=money(total);
-$("remaining").textContent=money(remain);
-$("remaining").className=remain<0?"negative":"positive";
-$("ratio").textContent=ratio.toFixed(1)+"%";
-$("leftRatio").textContent=(100-ratio).toFixed(1)+"%";
-$("remainMessage").textContent=remain<0
-?"分配超過收入 "+money(-remain)+"，請調整預算。"
-:remain===0?"收入已全部安排完成。":"目前還有 "+money(remain)+" 尚未分配。";
-renderDetails(income);
-save();
-}
-function renderDetails(income){
-let root=$("details");
-root.innerHTML="";
-items.forEach(item=>{
-let amount=amountOf(item,income);
-let pct=income?amount/income*100:0;
-let row=document.createElement("div");
-row.style.padding="10px 0";
-row.style.borderBottom="1px solid #eee6dd";
-let top=document.createElement("div");
-top.className="resultrow";
-top.style.padding="0";
-let name=document.createElement("span");
-name.textContent=item.name||"未命名項目";
-let val=document.createElement("strong");
-val.textContent=money(amount);
-top.append(name,val);
-let sub=document.createElement("div");
-sub.className="mini";
-sub.textContent=pct.toFixed(1)+"% 的家庭收入";
-let bar=document.createElement("div");
-bar.className="itembar";
-let fill=document.createElement("span");
-fill.style.width=Math.min(100,Math.max(0,pct))+"%";
-bar.append(fill);
-row.append(top,sub,bar);
-root.append(row);
-});
-if(!items.length)$("detailNote").textContent="目前沒有分配項目，請新增一項。";
-else $("detailNote").textContent="各項比例以家庭總收入計算；百分比項目會依收入自動換算。";
-}
-function render(){
-let root=$("items");
-root.innerHTML="";
-items.forEach((item,index)=>{
-let wrap=document.createElement("div");
-wrap.className="item";
-let top=document.createElement("div");
-top.className="itemtop";
-let name=document.createElement("input");
-name.value=item.name;
-name.placeholder="項目名稱";
-name.setAttribute("aria-label","項目名稱");
-name.addEventListener("input",()=>{
-items[index].name=name.value;
-save();
-});
-let mode=document.createElement("select");
-mode.setAttribute("aria-label","計算方式");
-mode.innerHTML='<option value="percent">百分比 %</option><option value="fixed">固定金額</option>';
-mode.value=item.mode;
-mode.addEventListener("change",()=>{
-item.mode=mode.value;
-item.value=0;
-render();
-});
-let del=document.createElement("button");
-del.type="button";
-del.className="delete";
-del.textContent="×";
-del.setAttribute("aria-label","刪除項目");
-del.addEventListener("click",()=>{
-items.splice(index,1);
-render();
-});
-top.append(name,mode,del);
 
-let bottom=document.createElement("div");
-bottom.className="itembottom";
-let input=document.createElement("input");
-input.type="number";
-input.min="0";
-input.step="any";
-input.value=item.value;
-input.placeholder=item.mode==="percent"?"輸入百分比":"輸入金額";
-input.style.maxWidth="145px";
-input.setAttribute("aria-label",item.mode==="percent"?"分配百分比":"固定金額");
-let unit=document.createElement("span");
-unit.textContent=item.mode==="percent"?"%":"元";
-let left=document.createElement("span");
-left.textContent="設定數值";
-let right=document.createElement("span");
-right.style.display="flex";
-right.style.alignItems="center";
-right.style.gap="5px";
-right.append(input,unit);
-bottom.append(left,right);
-let preview=document.createElement("div");
-preview.className="mini";
-function updatePreview(){
-item.value=Math.max(0,Number(input.value)||0);
-let a=amountOf(item,getIncome());
-preview.textContent="本項目實際分配："+money(a);
-calculate();
+function amountOf(item,income){
+  const value = Math.max(0,Number(item.value)||0);
+  return item.mode==="percent" ? income*value/100 : value;
 }
-input.addEventListener("input",updatePreview);
-preview.textContent="本項目實際分配："+money(amountOf(item,getIncome()));
-wrap.append(top,bottom,preview);
-root.append(wrap);
-});
-calculate();
+
+function save(){
+  try{
+    localStorage.setItem("familyMoneyPlanV2",JSON.stringify({
+      income1:$("income1").value,
+      income2:$("income2").value,
+      items:items
+    }));
+  }catch(e){}
 }
+
+function calculate(){
+  const income = getIncome();
+  const total = items.reduce((sum,item)=>sum+amountOf(item,income),0);
+  const remain = income-total;
+  const ratio = income>0 ? total/income*100 : 0;
+
+  $("incomeTotal").textContent = money(income);
+  $("resultIncome").textContent = money(income);
+  $("allocated").textContent = money(total);
+  $("remaining").textContent = money(remain);
+  $("remaining").className = remain<0 ? "negative" : "positive";
+  $("ratio").textContent = ratio.toFixed(1)+"%";
+  $("leftRatio").textContent = (100-ratio).toFixed(1)+"%";
+
+  $("remainMessage").textContent = remain<0
+    ? "分配超過收入 "+money(-remain)+"，請調整預算。"
+    : remain===0
+      ? "收入已全部安排完成。"
+      : "目前還有 "+money(remain)+" 尚未分配。";
+
+  renderDetails(income);
+  updatePreviews(income);
+  save();
+}
+
+function updatePreviews(income){
+  items.forEach((item,index)=>{
+    const preview = $("preview-"+index);
+    if(preview){
+      preview.textContent = "本項目實際分配："+money(amountOf(item,income));
+    }
+  });
+}
+
+function renderDetails(income){
+  const root = $("details");
+  root.innerHTML = "";
+
+  items.forEach(item=>{
+    const amount = amountOf(item,income);
+    const pct = income>0 ? amount/income*100 : 0;
+
+    const row = document.createElement("div");
+    row.style.padding = "10px 0";
+    row.style.borderBottom = "1px solid #eee6dd";
+
+    const top = document.createElement("div");
+    top.className = "resultrow";
+    top.style.padding = "0";
+
+    const name = document.createElement("span");
+    name.textContent = item.name || "未命名項目";
+
+    const val = document.createElement("strong");
+    val.textContent = money(amount);
+    top.append(name,val);
+
+    const sub = document.createElement("div");
+    sub.className = "mini";
+    sub.textContent = pct.toFixed(1)+"% 的家庭收入";
+
+    const bar = document.createElement("div");
+    bar.className = "itembar";
+
+    const fill = document.createElement("span");
+    fill.style.width = Math.min(100,Math.max(0,pct))+"%";
+    bar.append(fill);
+
+    row.append(top,sub,bar);
+    root.append(row);
+  });
+
+  $("detailNote").textContent = items.length
+    ? "各項比例以家庭總收入計算；百分比項目會依收入自動換算。"
+    : "目前沒有分配項目，請新增一項。";
+}
+
+function render(){
+  const root = $("items");
+  root.innerHTML = "";
+
+  items.forEach((item,index)=>{
+    const wrap = document.createElement("div");
+    wrap.className = "item";
+
+    const top = document.createElement("div");
+    top.className = "itemtop";
+
+    const name = document.createElement("input");
+    name.value = item.name || "";
+    name.placeholder = "項目名稱";
+    name.setAttribute("aria-label","項目名稱");
+    name.addEventListener("input",()=>{
+      item.name = name.value;
+      calculate();
+    });
+
+    const mode = document.createElement("select");
+    mode.setAttribute("aria-label","計算方式");
+    mode.innerHTML = '<option value="percent">百分比 %</option><option value="fixed">固定金額</option>';
+    mode.value = item.mode;
+
+    mode.addEventListener("change",()=>{
+      item.mode = mode.value;
+      item.value = 0;
+      render();
+    });
+
+    const del = document.createElement("button");
+    del.type = "button";
+    del.className = "delete";
+    del.textContent = "×";
+    del.setAttribute("aria-label","刪除項目");
+    del.addEventListener("click",()=>{
+      items.splice(index,1);
+      render();
+    });
+
+    top.append(name,mode,del);
+
+    const bottom = document.createElement("div");
+    bottom.className = "itembottom";
+
+    const left = document.createElement("span");
+    left.textContent = "設定數值";
+
+    const right = document.createElement("span");
+    right.style.display = "flex";
+    right.style.alignItems = "center";
+    right.style.gap = "5px";
+
+    const input = document.createElement("input");
+    input.type = "number";
+    input.min = "0";
+    input.step = "any";
+    input.value = item.value;
+    input.placeholder = item.mode==="percent" ? "輸入百分比" : "輸入金額";
+    input.style.maxWidth = "145px";
+    input.setAttribute("aria-label",item.mode==="percent" ? "分配百分比" : "固定金額");
+
+    const unit = document.createElement("span");
+    unit.textContent = item.mode==="percent" ? "%" : "元";
+
+    input.addEventListener("input",()=>{
+      item.value = Math.max(0,Number(input.value)||0);
+      calculate();
+    });
+
+    right.append(input,unit);
+    bottom.append(left,right);
+
+    const preview = document.createElement("div");
+    preview.className = "mini";
+    preview.id = "preview-"+index;
+
+    wrap.append(top,bottom,preview);
+    root.append(wrap);
+  });
+
+  calculate();
+}
+
 $("add").addEventListener("click",()=>{
-items.push({name:"新分配項目",mode:"percent",value:0});
-render();
-let names=$("items").querySelectorAll('input[aria-label="項目名稱"]');
-names[names.length-1].focus();
+  items.push({name:"新分配項目",mode:"percent",value:0});
+  render();
+  const names = $("items").querySelectorAll('input[aria-label="項目名稱"]');
+  names[names.length-1].focus();
 });
+
 $("income1").addEventListener("input",calculate);
 $("income2").addEventListener("input",calculate);
 
 try{
-let saved=JSON.parse(localStorage.getItem("familyMoneyPlanV2"));
-if(saved){
-$("income1").value=saved.income1??26000;
-$("income2").value=saved.income2??25000;
-items=Array.isArray(saved.items)?saved.items:initial.map(x=>({...x}));
-}else{
-items=initial.map(x=>({...x}));
-}
+  const saved = JSON.parse(localStorage.getItem("familyMoneyPlanV2"));
+  if(saved){
+    $("income1").value = saved.income1 ?? 26000;
+    $("income2").value = saved.income2 ?? 25000;
+    items = Array.isArray(saved.items)
+      ? saved.items.map(item=>({
+          name:item.name || "",
+          mode:item.mode==="percent" ? "percent" : "fixed",
+          value:Math.max(0,Number(item.value)||0)
+        }))
+      : initial.map(item=>({...item}));
+  }else{
+    items = initial.map(item=>({...item}));
+  }
 }catch(e){
-items=initial.map(x=>({...x}));
+  items = initial.map(item=>({...item}));
 }
+
 render();
 </script>
 </body>
