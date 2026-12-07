@@ -3,334 +3,717 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#f7f1e9">
-<title>家庭資金分配｜家庭預算試算</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f8f1e9">
+<title>我的家庭小管家</title>
 <style>
+:root{
+  --bg:#f8f1e9;--card:#fffdf9;--brown:#65513f;
+  --muted:#a18f7d;--line:#eee3d7;--main:#b99778;
+  --soft:#f2e7db;--pink:#f5e4df;--green:#829779;
+  --shadow:0 5px 18px #6c523010;
+}
 *{box-sizing:border-box}
-body{margin:0;background:#f7f1e9;color:#51483d;font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC",sans-serif;line-height:1.6}
-main{max-width:650px;margin:auto;padding:22px 16px 45px}
-header{padding:20px 4px 24px}
-.eyebrow{font-size:11px;letter-spacing:3px;color:#a18b75}
-h1{font-size:26px;line-height:1.35;margin:9px 0}
-header p{font-size:14px;color:#928477;margin:8px 0}
-.card{background:#fffdf9;border:1px solid #eae0d5;border-radius:19px;padding:19px;margin:14px 0;box-shadow:0 5px 18px #66513b08}
+body{margin:0;background:var(--bg);color:var(--brown);
+font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC",sans-serif;
+line-height:1.6;padding-bottom:85px}
+main{max-width:680px;margin:auto;padding:18px 15px 30px}
+header{padding:12px 4px 18px}
+.eyebrow{font-size:11px;letter-spacing:2px;color:var(--muted)}
+h1{font-size:25px;margin:5px 0 3px}
+header p{font-size:13px;color:var(--muted);margin:0}
+.card{background:var(--card);border:1px solid var(--line);
+border-radius:20px;padding:17px;margin:13px 0;box-shadow:var(--shadow)}
 h2{font-size:17px;margin:0 0 5px}
-.desc{font-size:12px;color:#9b8d80;margin:0 0 16px}
-label{display:block;font-size:13px;color:#8d7d6e;margin-bottom:6px}
-input,select{width:100%;min-width:0;border:1px solid #e7ddd2;border-radius:11px;background:#fff;color:#51483d;padding:11px;font:inherit;font-size:15px}
-input:focus,select:focus{outline:2px solid #d9c7b4;border-color:#a18b75}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.totalbox{background:#eee4d8;border-radius:15px;padding:17px;text-align:center;margin-top:16px}
-.totalbox small{color:#8c7967;font-size:12px}
-.big{font-size:30px;font-weight:750;color:#665340;line-height:1.35;margin-top:3px}
-.mini{font-size:12px;color:#928477;margin-top:5px}
-.item{border-top:1px solid #eee6dd;padding:13px 0}
+h3{font-size:14px;margin:0 0 9px}
+.desc,.muted{font-size:12px;color:var(--muted)}
+.desc{margin:0 0 14px}
+label{display:block;font-size:12px;color:var(--muted);margin:8px 0 5px}
+input,select{width:100%;min-width:0;border:1px solid var(--line);
+border-radius:12px;background:#fff;padding:11px;color:var(--brown);
+font:inherit;font-size:14px}
+input:focus,select:focus{outline:2px solid #dfc9b3;border-color:var(--main)}
+button{font:inherit;cursor:pointer}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--soft);border-radius:16px;padding:14px;min-width:0}
+.stat.pink{background:var(--pink)}
+.stat.green{background:#edf0e8}
+.stat small{font-size:11px;color:var(--muted)}
+.stat strong{display:block;font-size:21px;overflow-wrap:anywhere;margin-top:3px}
+.stat .sub{font-size:11px;color:var(--muted)}
+.bigstat{background:#eee2d5;border-radius:17px;padding:17px;text-align:center;margin:12px 0}
+.bigstat strong{display:block;font-size:30px}
+.bigstat small{font-size:12px;color:var(--muted)}
+.progress{height:9px;background:#eee8df;border-radius:20px;overflow:hidden;margin:8px 0}
+.progress span{display:block;height:100%;background:var(--main);border-radius:20px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.row strong{font-size:14px}
+.section-title{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.btn{border:0;border-radius:12px;background:var(--main);color:white;
+padding:11px 15px;font-size:13px;font-weight:600}
+.btn.light{background:var(--soft);color:var(--brown)}
+.btn.pink{background:var(--pink);color:#986d62}
+.btn.small{padding:7px 11px;font-size:12px}
+.btn.full{width:100%;margin-top:10px}
+.item{border-top:1px solid var(--line);padding:13px 0}
 .item:first-child{border-top:0;padding-top:0}
-.itemtop{display:grid;grid-template-columns:minmax(0,1fr) 105px 34px;gap:7px;align-items:center}
-.itemtop input{padding:9px;font-size:14px}
-.itemtop select{padding:9px 4px;font-size:13px}
-.delete{height:39px;border:0;border-radius:10px;background:#f5e9e4;color:#b47769;font-size:20px}
-.itembottom{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;font-size:12px;color:#928477}
-.itembar{height:7px;background:#eee8df;border-radius:20px;overflow:hidden;margin-top:7px}
-.itembar span{display:block;height:100%;background:#a18b75;border-radius:20px;width:0}
-.add{width:100%;padding:12px;border:1px dashed #bba58e;background:#fbf7f1;color:#806b57;border-radius:12px;margin-top:12px}
-.resultrow{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid #eee6dd;font-size:14px}
+.itemgrid{display:grid;grid-template-columns:minmax(0,1fr) 105px 34px;gap:6px;align-items:center}
+.itemgrid input,.itemgrid select{padding:9px 7px;font-size:13px}
+.delete{height:38px;border:0;border-radius:10px;background:var(--pink);color:#a66e62;font-size:19px}
+.itembottom{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
+.itembottom input{max-width:145px;padding:8px}
+.itembottom span{font-size:12px;color:var(--muted)}
+.preview{font-size:12px;color:var(--muted);margin-top:5px}
+.resultrow{display:flex;justify-content:space-between;gap:10px;
+padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}
 .resultrow:last-child{border:0}
-.highlight{background:#f2ebe2;border-radius:14px;padding:15px;margin-bottom:12px}
-.highlight small{color:#8d7d6e}
-.highlight strong{display:block;font-size:27px;margin-top:3px}
-.positive{color:#718568!important}
-.negative{color:#b47769!important}
-.note{font-size:12px;color:#9b8d80;margin:12px 0 0;line-height:1.7}
-footer{text-align:center;color:#a09285;font-size:11px;padding:20px 5px}
-@media(max-width:390px){main{padding:15px 12px}.card{padding:15px}.itemtop{grid-template-columns:minmax(0,1fr) 96px 32px;gap:5px}h1{font-size:24px}}
+.negative{color:#b66e62!important}
+.positive{color:var(--green)!important}
+.barline{height:7px;background:#eee8df;border-radius:20px;overflow:hidden;margin-top:7px}
+.barline span{display:block;height:100%;background:var(--main)}
+.pill{display:inline-block;padding:3px 9px;border-radius:20px;
+background:var(--soft);font-size:11px;color:#8c725c}
+.monthbox{display:flex;align-items:center;gap:10px}
+.monthbox input{flex:1}
+.panel{display:none}
+.panel.active{display:block}
+.empty{text-align:center;padding:20px;color:var(--muted);font-size:13px}
+.nav{position:fixed;bottom:0;left:0;right:0;z-index:10;
+background:#fffdf9;border-top:1px solid var(--line);
+display:flex;justify-content:center;padding:7px 3px calc(7px + env(safe-area-inset-bottom))}
+.nav button{flex:1;max-width:125px;border:0;background:transparent;
+color:var(--muted);font-size:10px;padding:5px 1px;border-radius:12px}
+.nav button span{display:block;font-size:20px;line-height:1.5}
+.nav button.active{background:var(--soft);color:var(--brown);font-weight:700}
+.note{font-size:11px;color:var(--muted);line-height:1.7;margin-top:10px}
+footer{text-align:center;color:var(--muted);font-size:10px;padding:18px}
+@media(max-width:390px){
+ main{padding:13px 11px}
+ .card{padding:14px}
+ h1{font-size:23px}
+ .itemgrid{grid-template-columns:minmax(0,1fr) 94px 31px;gap:5px}
+ .stat strong{font-size:19px}
+}
 </style>
 </head>
 <body>
 <main>
 <header>
-<div class="eyebrow">MY FAMILY · MONEY PLAN</div>
-<h1>這個月的家庭收入，<br>應該怎麼分配？</h1>
-<p>輸入收入與預算，看看每一筆錢該如何安排。</p>
+<div class="eyebrow">MY FAMILY · LITTLE MONEY PLAN</div>
+<h1>🌷 我的家庭小管家</h1>
+<p>把每一筆錢安排好，慢慢累積想要的生活。</p>
 </header>
 
-<section class="card">
-<h2>① 家庭收入</h2>
-<p class="desc">先輸入這個月家裡可以運用的收入</p>
+<div class="card">
+<div class="section-title">
+<h2>🗓️ 本月管理</h2>
+<span class="pill">資料自動儲存</span>
+</div>
+<div class="monthbox">
+<input type="month" id="monthPicker">
+</div>
+<p class="note">每個月份的預算、存款及投資紀錄會分開保存。</p>
+</div>
+
+<section id="overview" class="panel active">
+<div class="card">
+<h2>🏡 家庭財務總覽</h2>
+<p class="desc">這個月的家庭收入與分配情況</p>
+<div class="bigstat">
+<small>本月家庭總收入</small>
+<strong id="ovIncome">$0</strong>
+</div>
+<div class="grid">
+<div class="stat pink">
+<small>已分配金額</small>
+<strong id="ovAllocated">$0</strong>
+<div class="sub" id="ovRatio">0%</div>
+</div>
+<div class="stat green">
+<small>剩餘可用金額</small>
+<strong id="ovRemain">$0</strong>
+<div class="sub">尚未安排的收入</div>
+</div>
+</div>
+<div style="margin-top:16px">
+<div class="row"><span class="muted">收入分配進度</span><strong id="ovProgressText">0%</strong></div>
+<div class="progress"><span id="ovProgress" style="width:0%"></span></div>
+</div>
+</div>
+
+<div class="card">
+<h2>💰 家庭收入</h2>
+<p class="desc">輸入兩人的每月收入</p>
 <div class="grid">
 <div><label>我的收入（元）</label><input id="income1" type="number" min="0" value="26000"></div>
 <div><label>先生的收入（元）</label><input id="income2" type="number" min="0" value="25000"></div>
 </div>
-<div class="totalbox">
-<small>本月家庭總收入</small>
-<div class="big" id="incomeTotal">$51,000</div>
+</div>
+
+<div class="card">
+<h2>✨ 本月分配摘要</h2>
+<div id="overviewDetails"></div>
 </div>
 </section>
 
-<section class="card">
-<h2>② 安排每一筆錢</h2>
-<p class="desc">每個項目都能獨立選擇百分比或固定金額</p>
+<section id="monthly" class="panel">
+<div class="card">
+<h2>🧸 每月資金分配</h2>
+<p class="desc">每個項目可選百分比或固定金額，系統會自動計算。</p>
 <div id="items"></div>
-<button class="add" id="add" type="button">＋ 新增分配項目</button>
-<p class="note">百分比是以家庭總收入計算。例如 40% 就是家庭收入的四成。</p>
-</section>
-
-<section class="card">
-<h2>③ 家庭分配結果</h2>
-<p class="desc">看看收入分配後，還剩下多少可以運用</p>
-<div class="highlight">
-<small>分配後剩餘金額</small>
-<strong id="remaining">$0</strong>
-<div class="mini" id="remainMessage">輸入資料後自動計算</div>
+<button class="btn full" id="addBudget" type="button">＋ 新增分配項目</button>
+<div class="note">百分比以家庭總收入計算。固定金額則直接輸入金額。</div>
 </div>
-<div class="resultrow"><span>家庭總收入</span><strong id="resultIncome">$0</strong></div>
-<div class="resultrow"><span>已分配總額</span><strong id="allocated">$0</strong></div>
-<div class="resultrow"><span>已分配收入比例</span><strong id="ratio">0%</strong></div>
+<div class="card">
+<h2>📊 本月分配結果</h2>
+<div class="grid">
+<div class="stat"><small>家庭總收入</small><strong id="resultIncome">$0</strong></div>
+<div class="stat"><small>已分配總額</small><strong id="allocated">$0</strong></div>
+<div class="stat green"><small>剩餘金額</small><strong id="remaining">$0</strong></div>
+<div class="stat pink"><small>已分配比例</small><strong id="ratio">0%</strong></div>
+</div>
+<p class="note" id="remainMessage"></p>
 <div class="resultrow"><span>尚未分配比例</span><strong id="leftRatio">100%</strong></div>
-</section>
-
-<section class="card">
-<h2>④ 分配項目明細</h2>
-<p class="desc">每項金額占家庭總收入的比例</p>
+</div>
+<div class="card">
+<h2>🧁 分配項目明細</h2>
 <div id="details"></div>
-<p class="note" id="detailNote">修改上方項目，這裡會同步更新。</p>
+</div>
 </section>
 
-<footer>
-資料儲存在目前裝置的瀏覽器中。<br>
-請勿清除瀏覽器網站資料，以免遺失紀錄。
-</footer>
+<section id="debt" class="panel">
+<div class="card">
+<h2>💳 貸款及債務追蹤</h2>
+<p class="desc">記錄每筆債務餘額和每月預計還款。</p>
+<div class="grid">
+<div class="stat pink"><small>債務總餘額</small><strong id="debtTotal">$0</strong></div>
+<div class="stat"><small>每月還款合計</small><strong id="debtMonthly">$0</strong></div>
+</div>
+<div id="debts" style="margin-top:12px"></div>
+<button class="btn full" id="addDebt" type="button">＋ 新增債務</button>
+<p class="note">每月更新債務餘額即可追蹤還款進度。此處不會自動扣除銀行實際款項。</p>
+</div>
+</section>
+
+<section id="savings" class="panel">
+<div class="card">
+<h2>🌱 存款及緊急預備金</h2>
+<p class="desc">為家庭設定一個想達成的存款目標。</p>
+<label>存款目標（元）</label>
+<input id="savingGoal" type="number" min="0" placeholder="例如 150000">
+<label>目前累積存款（元）</label>
+<input id="savingCurrent" type="number" min="0" placeholder="目前已存金額">
+<label>本月預計增加存款（元）</label>
+<input id="savingAdd" type="number" min="0" placeholder="例如 3000">
+<div class="bigstat">
+<small>目前存款進度</small>
+<strong id="savingProgressText">0%</strong>
+<div class="progress"><span id="savingProgress" style="width:0%"></span></div>
+<div class="muted" id="savingGap">距離目標還有 $0</div>
+</div>
+<button class="btn full" id="addSaving" type="button">＋ 將本月存款加入累積</button>
+<p class="note">按下加入後會增加目前累積存款，並將本月增加金額歸零。</p>
+</div>
+</section>
+
+<section id="investment" class="panel">
+<div class="card">
+<h2>📈 ETF 投資紀錄</h2>
+<p class="desc">記錄每月投入的 ETF 與金額，不會連接券商或自動買賣。</p>
+<div class="grid">
+<div class="stat"><small>本月投資合計</small><strong id="investTotal">$0</strong></div>
+<div class="stat pink"><small>投資項目數</small><strong id="investCount">0</strong></div>
+</div>
+<div id="investments" style="margin-top:12px"></div>
+<button class="btn full" id="addInvest" type="button">＋ 新增投資紀錄</button>
+<p class="note">這裡記錄的是你自行輸入的投入金額，不代表目前市值或損益。</p>
+</div>
+</section>
+
+<footer>🌷 我的家庭小管家 · 資料儲存在目前裝置的瀏覽器</footer>
 </main>
+
+<nav class="nav">
+<button class="active" data-tab="overview"><span>🏠</span>總覽</button>
+<button data-tab="monthly"><span>🧸</span>預算</button>
+<button data-tab="debt"><span>💳</span>債務</button>
+<button data-tab="savings"><span>🌱</span>存款</button>
+<button data-tab="investment"><span>📈</span>投資</button>
+</nav>
 
 <script>
 const $ = id => document.getElementById(id);
-const money = n => "$" + Math.round(n).toLocaleString("zh-TW");
+const money = n => "$" + Math.round(Number(n)||0).toLocaleString("zh-TW");
+const KEY = "familyMoneyAppV3";
+const LEGACY = "familyMoneyPlanV2";
 
-const initial = [
-{name:"生活費",mode:"fixed",value:0},
-{name:"房屋／汽車貸款",mode:"fixed",value:0},
-{name:"其他貸款",mode:"fixed",value:0},
-{name:"保險費",mode:"fixed",value:0},
-{name:"存款／緊急預備金",mode:"percent",value:10},
-{name:"投資",mode:"percent",value:0}
+const defaultBudget = () => [
+  {name:"生活費",mode:"fixed",value:0},
+  {name:"房屋／汽車貸款",mode:"fixed",value:0},
+  {name:"其他貸款",mode:"fixed",value:0},
+  {name:"保險費",mode:"fixed",value:0},
+  {name:"存款／緊急預備金",mode:"percent",value:10},
+  {name:"投資",mode:"percent",value:0}
 ];
 
-let items = [];
+const blankData = () => ({
+  income1:26000,income2:25000,
+  budget:defaultBudget(),
+  debts:[],
+  savingGoal:0,savingCurrent:0,savingAdd:0,
+  investments:[]
+});
 
-function getIncome(){
-  const a = Math.max(0,Number($("income1").value)||0);
-  const b = Math.max(0,Number($("income2").value)||0);
-  return a+b;
+const now = new Date();
+const currentMonth = now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0");
+let month = currentMonth;
+let store = {};
+let data = blankData();
+
+function cleanNumber(v){
+  return Math.max(0,Number(v)||0);
 }
 
-function amountOf(item,income){
-  const value = Math.max(0,Number(item.value)||0);
-  return item.mode==="percent" ? income*value/100 : value;
+function normalize(d){
+  const x = blankData();
+  if(!d || typeof d!=="object") return x;
+  x.income1 = cleanNumber(d.income1 ?? x.income1);
+  x.income2 = cleanNumber(d.income2 ?? x.income2);
+  const oldBudget = d.budget || d.items;
+  if(Array.isArray(oldBudget)){
+    x.budget = oldBudget.map(i=>({
+      name:String(i.name || "未命名項目"),
+      mode:i.mode==="percent" ? "percent":"fixed",
+      value:cleanNumber(i.value)
+    }));
+  }
+  x.debts = Array.isArray(d.debts) ? d.debts.map(i=>({
+    name:String(i.name || "未命名債務"),
+    balance:cleanNumber(i.balance),
+    payment:cleanNumber(i.payment)
+  })) : [];
+  x.savingGoal = cleanNumber(d.savingGoal);
+  x.savingCurrent = cleanNumber(d.savingCurrent);
+  x.savingAdd = cleanNumber(d.savingAdd);
+  x.investments = Array.isArray(d.investments) ? d.investments.map(i=>({
+    name:String(i.name || "ETF"),
+    amount:cleanNumber(i.amount),
+    note:String(i.note || "")
+  })) : [];
+  return x;
+}
+
+function loadStore(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(raw){
+      const parsed = JSON.parse(raw);
+      if(parsed && parsed.months && typeof parsed.months==="object"){
+        store = parsed.months;
+      }
+    }
+  }catch(e){store={};}
+
+  if(!store[currentMonth]){
+    try{
+      const old = JSON.parse(localStorage.getItem(LEGACY));
+      if(old){
+        store[currentMonth] = normalize({
+          income1:old.income1,
+          income2:old.income2,
+          items:old.items
+        });
+      }
+    }catch(e){}
+  }
 }
 
 function save(){
+  store[month] = normalize(data);
   try{
-    localStorage.setItem("familyMoneyPlanV2",JSON.stringify({
-      income1:$("income1").value,
-      income2:$("income2").value,
-      items:items
-    }));
-  }catch(e){}
+    localStorage.setItem(KEY,JSON.stringify({months:store}));
+  }catch(e){
+    alert("手機儲存空間可能不足，請先備份資料。");
+  }
 }
 
-function calculate(){
-  const income = getIncome();
-  const total = items.reduce((sum,item)=>sum+amountOf(item,income),0);
-  const remain = income-total;
-  const ratio = income>0 ? total/income*100 : 0;
-
-  $("incomeTotal").textContent = money(income);
-  $("resultIncome").textContent = money(income);
-  $("allocated").textContent = money(total);
-  $("remaining").textContent = money(remain);
-  $("remaining").className = remain<0 ? "negative" : "positive";
-  $("ratio").textContent = ratio.toFixed(1)+"%";
-  $("leftRatio").textContent = (100-ratio).toFixed(1)+"%";
-
-  $("remainMessage").textContent = remain<0
-    ? "分配超過收入 "+money(-remain)+"，請調整預算。"
-    : remain===0
-      ? "收入已全部安排完成。"
-      : "目前還有 "+money(remain)+" 尚未分配。";
-
-  renderDetails(income);
-  updatePreviews(income);
-  save();
+function getIncome(){
+  return cleanNumber(data.income1)+cleanNumber(data.income2);
 }
 
-function updatePreviews(income){
-  items.forEach((item,index)=>{
-    const preview = $("preview-"+index);
-    if(preview){
-      preview.textContent = "本項目實際分配："+money(amountOf(item,income));
-    }
+function amountOf(item){
+  const v=cleanNumber(item.value);
+  return item.mode==="percent" ? getIncome()*v/100 : v;
+}
+
+function getTotals(){
+  const income=getIncome();
+  const allocated=data.budget.reduce((s,i)=>s+amountOf(i),0);
+  return {income,allocated,remain:income-allocated};
+}
+
+function updateOverview(){
+  const t=getTotals();
+  $("ovIncome").textContent=money(t.income);
+  $("ovAllocated").textContent=money(t.allocated);
+  $("ovRemain").textContent=money(t.remain);
+  $("ovRemain").className=t.remain<0?"negative":"";
+  const pct=t.income>0?t.allocated/t.income*100:0;
+  $("ovRatio").textContent=pct.toFixed(1)+"% 已使用";
+  $("ovProgressText").textContent=pct.toFixed(1)+"%";
+  $("ovProgress").style.width=Math.max(0,Math.min(100,pct))+"%";
+  const root=$("overviewDetails");
+  root.innerHTML="";
+  data.budget.forEach(i=>{
+    const amount=amountOf(i);
+    const row=document.createElement("div");
+    row.className="resultrow";
+    const name=document.createElement("span");
+    name.textContent=i.name;
+    const val=document.createElement("strong");
+    val.textContent=money(amount);
+    row.append(name,val);
+    root.append(row);
   });
 }
 
-function renderDetails(income){
-  const root = $("details");
-  root.innerHTML = "";
+function updateBudgetResults(){
+  const t=getTotals();
+  $("resultIncome").textContent=money(t.income);
+  $("allocated").textContent=money(t.allocated);
+  $("remaining").textContent=money(t.remain);
+  $("remaining").className=t.remain<0?"negative":"positive";
+  const pct=t.income>0?t.allocated/t.income*100:0;
+  $("ratio").textContent=pct.toFixed(1)+"%";
+  $("leftRatio").textContent=(100-pct).toFixed(1)+"%";
+  $("remainMessage").textContent=t.remain<0
+    ?"已超出收入 "+money(-t.remain)+"，請調整分配。"
+    :"目前還有 "+money(t.remain)+" 尚未分配。";
 
-  items.forEach(item=>{
-    const amount = amountOf(item,income);
-    const pct = income>0 ? amount/income*100 : 0;
-
-    const row = document.createElement("div");
-    row.style.padding = "10px 0";
-    row.style.borderBottom = "1px solid #eee6dd";
-
-    const top = document.createElement("div");
-    top.className = "resultrow";
-    top.style.padding = "0";
-
-    const name = document.createElement("span");
-    name.textContent = item.name || "未命名項目";
-
-    const val = document.createElement("strong");
-    val.textContent = money(amount);
+  const root=$("details");
+  root.innerHTML="";
+  data.budget.forEach(i=>{
+    const amount=amountOf(i);
+    const part=t.income>0?amount/t.income*100:0;
+    const row=document.createElement("div");
+    row.style.padding="10px 0";
+    row.style.borderBottom="1px solid var(--line)";
+    const top=document.createElement("div");
+    top.className="row";
+    const name=document.createElement("span");
+    name.textContent=i.name;
+    const val=document.createElement("strong");
+    val.textContent=money(amount);
     top.append(name,val);
-
-    const sub = document.createElement("div");
-    sub.className = "mini";
-    sub.textContent = pct.toFixed(1)+"% 的家庭收入";
-
-    const bar = document.createElement("div");
-    bar.className = "itembar";
-
-    const fill = document.createElement("span");
-    fill.style.width = Math.min(100,Math.max(0,pct))+"%";
+    const sub=document.createElement("div");
+    sub.className="muted";
+    sub.textContent=part.toFixed(1)+"% 的家庭收入";
+    const bar=document.createElement("div");
+    bar.className="barline";
+    const fill=document.createElement("span");
+    fill.style.width=Math.max(0,Math.min(100,part))+"%";
     bar.append(fill);
-
     row.append(top,sub,bar);
     root.append(row);
   });
-
-  $("detailNote").textContent = items.length
-    ? "各項比例以家庭總收入計算；百分比項目會依收入自動換算。"
-    : "目前沒有分配項目，請新增一項。";
 }
 
-function render(){
-  const root = $("items");
-  root.innerHTML = "";
+function updateAll(){
+  $("income1").value=data.income1;
+  $("income2").value=data.income2;
+  updateOverview();
+  updateBudgetResults();
+  updateDebt();
+  updateSavings();
+  updateInvestments();
+  save();
+}
 
-  items.forEach((item,index)=>{
-    const wrap = document.createElement("div");
-    wrap.className = "item";
+function renderBudget(){
+  const root=$("items");
+  root.innerHTML="";
+  data.budget.forEach((item,index)=>{
+    const wrap=document.createElement("div");
+    wrap.className="item";
+    const top=document.createElement("div");
+    top.className="itemgrid";
 
-    const top = document.createElement("div");
-    top.className = "itemtop";
-
-    const name = document.createElement("input");
-    name.value = item.name || "";
-    name.placeholder = "項目名稱";
-    name.setAttribute("aria-label","項目名稱");
+    const name=document.createElement("input");
+    name.value=item.name;
+    name.placeholder="項目名稱";
+    name.setAttribute("aria-label","預算項目名稱");
     name.addEventListener("input",()=>{
-      item.name = name.value;
-      calculate();
+      item.name=name.value;
+      updateAll();
     });
 
-    const mode = document.createElement("select");
-    mode.setAttribute("aria-label","計算方式");
-    mode.innerHTML = '<option value="percent">百分比 %</option><option value="fixed">固定金額</option>';
-    mode.value = item.mode;
-
+    const mode=document.createElement("select");
+    mode.innerHTML='<option value="percent">百分比 %</option><option value="fixed">固定金額</option>';
+    mode.value=item.mode;
     mode.addEventListener("change",()=>{
-      item.mode = mode.value;
-      item.value = 0;
-      render();
+      item.mode=mode.value;
+      item.value=0;
+      renderBudget();
     });
 
-    const del = document.createElement("button");
-    del.type = "button";
-    del.className = "delete";
-    del.textContent = "×";
-    del.setAttribute("aria-label","刪除項目");
+    const del=document.createElement("button");
+    del.type="button";
+    del.className="delete";
+    del.textContent="×";
+    del.setAttribute("aria-label","刪除預算項目");
     del.addEventListener("click",()=>{
-      items.splice(index,1);
-      render();
+      data.budget.splice(index,1);
+      renderBudget();
     });
-
     top.append(name,mode,del);
 
-    const bottom = document.createElement("div");
-    bottom.className = "itembottom";
-
-    const left = document.createElement("span");
-    left.textContent = "設定數值";
-
-    const right = document.createElement("span");
-    right.style.display = "flex";
-    right.style.alignItems = "center";
-    right.style.gap = "5px";
-
-    const input = document.createElement("input");
-    input.type = "number";
-    input.min = "0";
-    input.step = "any";
-    input.value = item.value;
-    input.placeholder = item.mode==="percent" ? "輸入百分比" : "輸入金額";
-    input.style.maxWidth = "145px";
-    input.setAttribute("aria-label",item.mode==="percent" ? "分配百分比" : "固定金額");
-
-    const unit = document.createElement("span");
-    unit.textContent = item.mode==="percent" ? "%" : "元";
-
+    const bottom=document.createElement("div");
+    bottom.className="itembottom";
+    const left=document.createElement("span");
+    left.textContent="設定數值";
+    const right=document.createElement("div");
+    right.style.display="flex";
+    right.style.alignItems="center";
+    right.style.gap="6px";
+    const input=document.createElement("input");
+    input.type="number";
+    input.min="0";
+    input.step="any";
+    input.value=item.value;
+    input.placeholder=item.mode==="percent"?"輸入百分比":"輸入金額";
+    input.setAttribute("aria-label","預算數值");
+    const unit=document.createElement("span");
+    unit.textContent=item.mode==="percent"?"%":"元";
     input.addEventListener("input",()=>{
-      item.value = Math.max(0,Number(input.value)||0);
-      calculate();
+      item.value=cleanNumber(input.value);
+      updateAll();
+      preview.textContent="實際分配："+money(amountOf(item));
     });
-
     right.append(input,unit);
     bottom.append(left,right);
-
-    const preview = document.createElement("div");
-    preview.className = "mini";
-    preview.id = "preview-"+index;
-
+    const preview=document.createElement("div");
+    preview.className="preview";
+    preview.textContent="實際分配："+money(amountOf(item));
     wrap.append(top,bottom,preview);
     root.append(wrap);
   });
-
-  calculate();
+  updateAll();
 }
 
-$("add").addEventListener("click",()=>{
-  items.push({name:"新分配項目",mode:"percent",value:0});
-  render();
-  const names = $("items").querySelectorAll('input[aria-label="項目名稱"]');
-  names[names.length-1].focus();
+function renderDebts(){
+  const root=$("debts");
+  root.innerHTML="";
+  if(!data.debts.length){
+    root.innerHTML='<div class="empty">🌷 還沒有債務紀錄，按下方按鈕新增。</div>';
+  }
+  data.debts.forEach((item,index)=>{
+    const wrap=document.createElement("div");
+    wrap.className="item";
+    const top=document.createElement("div");
+    top.className="row";
+    const title=document.createElement("strong");
+    title.textContent=item.name;
+    const del=document.createElement("button");
+    del.className="btn pink small";
+    del.type="button";
+    del.textContent="刪除";
+    del.addEventListener("click",()=>{
+      data.debts.splice(index,1);
+      renderDebts();
+    });
+    top.append(title,del);
+    const grid=document.createElement("div");
+    grid.className="grid";
+    const b=document.createElement("div");
+    const p=document.createElement("div");
+    const bl=document.createElement("label");
+    bl.textContent="目前剩餘債務（元）";
+    const bi=document.createElement("input");
+    bi.type="number";bi.min="0";bi.value=item.balance;
+    bi.addEventListener("input",()=>{item.balance=cleanNumber(bi.value);updateAll();});
+    b.append(bl,bi);
+    const pl=document.createElement("label");
+    pl.textContent="每月還款（元）";
+    const pi=document.createElement("input");
+    pi.type="number";pi.min="0";pi.value=item.payment;
+    pi.addEventListener("input",()=>{item.payment=cleanNumber(pi.value);updateAll();});
+    p.append(pl,pi);
+    grid.append(b,p);
+    wrap.append(top,grid);
+    root.append(wrap);
+  });
+}
+
+function updateDebt(){
+  $("debtTotal").textContent=money(data.debts.reduce((s,x)=>s+x.balance,0));
+  $("debtMonthly").textContent=money(data.debts.reduce((s,x)=>s+x.payment,0));
+}
+
+function renderSavingsFields(){
+  $("savingGoal").value=data.savingGoal;
+  $("savingCurrent").value=data.savingCurrent;
+  $("savingAdd").value=data.savingAdd;
+}
+
+function updateSavings(){
+  const goal=data.savingGoal;
+  const current=data.savingCurrent;
+  const pct=goal>0?current/goal*100:0;
+  $("savingProgressText").textContent=pct.toFixed(1)+"%";
+  $("savingProgress").style.width=Math.min(100,Math.max(0,pct))+"%";
+  $("savingGap").textContent=goal>current
+    ?"距離目標還有 "+money(goal-current)
+    :"已達成或超過存款目標！🌷";
+}
+
+function renderInvestments(){
+  const root=$("investments");
+  root.innerHTML="";
+  if(!data.investments.length){
+    root.innerHTML='<div class="empty">🌱 還沒有投資紀錄，新增一筆開始記錄吧。</div>';
+  }
+  data.investments.forEach((item,index)=>{
+    const wrap=document.createElement("div");
+    wrap.className="item";
+    const top=document.createElement("div");
+    top.className="row";
+    const title=document.createElement("strong");
+    title.textContent=item.name;
+    const del=document.createElement("button");
+    del.className="btn pink small";
+    del.type="button";
+    del.textContent="刪除";
+    del.addEventListener("click",()=>{
+      data.investments.splice(index,1);
+      renderInvestments();
+    });
+    top.append(title,del);
+    const grid=document.createElement("div");
+    grid.className="grid";
+    const a=document.createElement("div");
+    const al=document.createElement("label");
+    al.textContent="本月投入金額（元）";
+    const ai=document.createElement("input");
+    ai.type="number";ai.min="0";ai.value=item.amount;
+    ai.addEventListener("input",()=>{item.amount=cleanNumber(ai.value);updateAll();});
+    a.append(al,ai);
+    const b=document.createElement("div");
+    const bl=document.createElement("label");
+    bl.textContent="備註";
+    const bi=document.createElement("input");
+    bi.value=item.note;
+    bi.placeholder="例如定期定額";
+    bi.addEventListener("input",()=>{item.note=bi.value;save();});
+    b.append(bl,bi);
+    grid.append(a,b);
+    wrap.append(top,grid);
+    root.append(wrap);
+  });
+}
+
+function updateInvestments(){
+  $("investTotal").textContent=money(data.investments.reduce((s,x)=>s+x.amount,0));
+  $("investCount").textContent=data.investments.length;
+}
+
+function updateAll(){
+  $("income1").value=data.income1;
+  $("income2").value=data.income2;
+  updateOverview();
+  updateBudgetResults();
+  updateDebt();
+  updateSavings();
+  updateInvestments();
+  save();
+}
+
+function loadMonth(m){
+  month=m;
+  $("monthPicker").value=m;
+  data=normalize(store[m] || blankData());
+  renderBudget();
+  renderDebts();
+  renderSavingsFields();
+  renderInvestments();
+  updateAll();
+}
+
+function switchTab(tab){
+  document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
+  $(tab).classList.add("active");
+  document.querySelectorAll(".nav button").forEach(b=>{
+    b.classList.toggle("active",b.dataset.tab===tab);
+  });
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+document.querySelectorAll(".nav button").forEach(button=>{
+  button.addEventListener("click",()=>switchTab(button.dataset.tab));
 });
 
-$("income1").addEventListener("input",calculate);
-$("income2").addEventListener("input",calculate);
+$("monthPicker").addEventListener("change",()=>{
+  const selected=$("monthPicker").value;
+  if(selected)loadMonth(selected);
+});
 
-try{
-  const saved = JSON.parse(localStorage.getItem("familyMoneyPlanV2"));
-  if(saved){
-    $("income1").value = saved.income1 ?? 26000;
-    $("income2").value = saved.income2 ?? 25000;
-    items = Array.isArray(saved.items)
-      ? saved.items.map(item=>({
-          name:item.name || "",
-          mode:item.mode==="percent" ? "percent" : "fixed",
-          value:Math.max(0,Number(item.value)||0)
-        }))
-      : initial.map(item=>({...item}));
-  }else{
-    items = initial.map(item=>({...item}));
+$("income1").addEventListener("input",()=>{
+  data.income1=cleanNumber($("income1").value);
+  updateAll();
+});
+$("income2").addEventListener("input",()=>{
+  data.income2=cleanNumber($("income2").value);
+  updateAll();
+});
+
+$("addBudget").addEventListener("click",()=>{
+  data.budget.push({name:"新分配項目",mode:"percent",value:0});
+  renderBudget();
+  const inputs=$("items").querySelectorAll('input[aria-label="預算項目名稱"]');
+  inputs[inputs.length-1].focus();
+});
+
+$("addDebt").addEventListener("click",()=>{
+  data.debts.push({name:"新債務",balance:0,payment:0});
+  renderDebts();
+  const first=$("debts").querySelector("strong");
+  if(first)first.textContent="新債務";
+});
+
+$("savingGoal").addEventListener("input",()=>{
+  data.savingGoal=cleanNumber($("savingGoal").value);
+  updateAll();
+});
+$("savingCurrent").addEventListener("input",()=>{
+  data.savingCurrent=cleanNumber($("savingCurrent").value);
+  updateAll();
+});
+$("savingAdd").addEventListener("input",()=>{
+  data.savingAdd=cleanNumber($("savingAdd").value);
+  updateAll();
+});
+$("addSaving").addEventListener("click",()=>{
+  const amount=cleanNumber(data.savingAdd);
+  if(amount<=0){
+    alert("請先輸入本月預計增加的存款金額。");
+    return;
   }
-}catch(e){
-  items = initial.map(item=>({...item}));
-}
+  data.savingCurrent+=amount;
+  data.savingAdd=0;
+  renderSavingsFields();
+  updateAll();
+  alert("已加入存款累積！🌷");
+});
 
-render();
+$("addInvest").addEventListener("click",()=>{
+  data.investments.push({name:"0050",amount:0,note:""});
+  renderInvestments();
+  const first=$("investments").querySelector("strong");
+  if(first)first.textContent="0050";
+});
+
+loadStore();
+$("monthPicker").value=currentMonth;
+loadMonth(currentMonth);
 </script>
 </body>
 </html>
